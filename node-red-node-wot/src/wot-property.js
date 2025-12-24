@@ -102,14 +102,16 @@ module.exports = function (RED) {
             consumedThing
                 .readProperty(config.property, { uriVariables: uriVariables })
                 .then(async (resp) => {
-                    let payload
+                    let payload = null
                     try {
                         payload = await resp.value()
                     } catch (err) {
                         console.error(`[error] failed to get value. name: ${config.property}, error: `, err.toString())
                         done(`[error] failed to get value. name: ${config.property}, error: ${err.toString()}`)
                     }
-                    node.send({ payload, topic: config.topic })
+                    msg.payload = payload
+                    msg.topic = config.topic
+                    node.send(msg)
                     node.status({
                         fill: "green",
                         shape: "dot",
@@ -175,7 +177,13 @@ module.exports = function (RED) {
                     uriVariables: uriVariables,
                 })
                 .then((resp) => {
-                    if (resp) node.send({ payload: resp, topic: config.topic })
+                    let payload = null
+                    if (resp) {
+                        payload = resp
+                    }
+                    msg.payload = payload
+                    msg.topic = config.topic
+                    node.send(msg)
                     node.status({
                         fill: "green",
                         shape: "dot",

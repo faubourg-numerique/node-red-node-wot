@@ -37,14 +37,14 @@ module.exports = function (RED) {
                     uriVariables: uriVariables,
                 })
                 .then(async (resp) => {
-                    let payload
+                    let payload = null
                     try {
                         if (resp.schema) {
                             payload = await resp.value()
-                            node.send({ payload: payload, topic: config.topic })
-                        } else {
-                            node.send({ payload: null, topic: config.topic })
                         }
+                        msg.payload = payload
+                        msg.topic = config.topic
+                        node.send(msg)
                         node.status({
                             fill: "green",
                             shape: "dot",
